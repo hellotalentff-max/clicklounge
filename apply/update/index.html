@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Update Your Application — Click Lounge Studio</title>
+<meta property="og:title" content="Update your Click Lounge Studio application">
+<meta property="og:description" content="Send us your links and any missing information.">
+<meta property="og:image" content="https://clickloungestudio.com/logo-still.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--teal:#51897d;--dark:#2f4f4f;--slate:#1e3333;--gold:#d79068;--cream:#f5f0e8;--white:#fff;--light:#f4f7f6;--border:#dce3e1;--muted:#6b8c8c;--danger:#c0544a;--success:#3a7d5c;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Poppins',Arial,sans-serif;background:linear-gradient(135deg,var(--slate),var(--dark));color:var(--slate);min-height:100vh;padding:24px 16px;}
+.container{max-width:560px;margin:0 auto;background:var(--white);border-radius:18px;overflow:hidden;box-shadow:0 14px 60px rgba(0,0,0,.25);}
+.header{background:linear-gradient(135deg,var(--dark),var(--slate));padding:30px 24px;text-align:center;color:var(--cream);}
+.brand{color:var(--gold);font-size:12px;font-weight:700;letter-spacing:3px;text-transform:uppercase;margin-bottom:8px;}
+.title{font-size:22px;font-weight:800;margin-bottom:6px;}
+.subtitle{font-size:12px;color:rgba(245,240,232,.6);line-height:1.6;}
+.body{padding:26px 22px;}
+.intro{font-size:13px;line-height:1.7;margin-bottom:18px;}
+.fg{display:flex;flex-direction:column;margin-bottom:14px;}
+.fl{font-size:12px;font-weight:600;margin-bottom:6px;}
+.fl .opt{color:var(--muted);font-size:10px;font-weight:400;font-style:italic;margin-left:4px;}
+.fi{padding:11px 14px;border:1.5px solid var(--border);border-radius:9px;font-size:14px;font-family:inherit;outline:none;background:var(--white);width:100%;}
+.fi:focus{border-color:var(--teal);}
+textarea.fi{resize:vertical;min-height:90px;}
+.hint{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.5;}
+.tip{background:var(--light);border-radius:10px;padding:12px 14px;font-size:12px;line-height:1.6;margin-bottom:18px;}
+.tip strong{color:var(--dark);}
+.btn{width:100%;padding:14px 20px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;border:none;font-family:inherit;background:var(--gold);color:var(--white);}
+.btn:hover:not(:disabled){background:#c47d57;}
+.btn:disabled{opacity:.5;cursor:not-allowed;}
+.err{background:rgba(192,84,74,.08);border:1.5px solid rgba(192,84,74,.25);color:var(--danger);padding:11px 14px;border-radius:9px;font-size:12px;margin-bottom:14px;display:none;line-height:1.5;}
+.err.show{display:block;}
+.state{text-align:center;padding:40px 10px;display:none;}
+.state.show{display:block;}
+.state .icon{font-size:52px;margin-bottom:10px;}
+.state h2{font-size:20px;font-weight:800;margin-bottom:8px;}
+.state p{font-size:13px;color:var(--muted);line-height:1.7;}
+#form{display:none;}
+#form.show{display:block;}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="brand">Click Lounge Studio</div>
+    <div class="title">Update Your Application</div>
+    <div class="subtitle">Send us your links or any missing details.<br>They go straight into your application.</div>
+  </div>
+  <div class="body">
+    <div class="state show" id="st-loading"><div class="icon">⏳</div><p>Opening your application…</p></div>
+    <div class="state" id="st-bad"><div class="icon">🔗</div><h2>This link isn't working</h2><p id="st-bad-msg">Please reply to the email we sent you instead.</p></div>
+    <div class="state" id="st-done"><div class="icon">✅</div><h2 style="color:var(--success)">Thank you!</h2><p>We've added this to your application. Our team will review it and get back to you by email.<br><br>Need to send something else? <a href="#" onclick="again();return false" style="color:var(--teal);font-weight:600">Send another update</a></p></div>
+
+    <div id="form">
+      <p class="intro" id="hello">Hi! Please add what we asked for below.</p>
+      <div class="tip"><strong>Using Google Drive?</strong> Open the file, click <strong>Share</strong>, then under General access choose <strong>Anyone with the link</strong> (Viewer). Copy the link and paste it here.</div>
+      <div class="err" id="err"></div>
+      <div class="fg">
+        <label class="fl" for="f-resume">Resume / CV link <span class="opt">optional</span></label>
+        <input class="fi" id="f-resume" type="url" inputmode="url" placeholder="https://drive.google.com/…" maxlength="500">
+      </div>
+      <div class="fg">
+        <label class="fl" for="f-portfolio">Portfolio link <span class="opt">optional</span></label>
+        <input class="fi" id="f-portfolio" type="url" inputmode="url" placeholder="https://…" maxlength="500">
+      </div>
+      <div class="fg">
+        <label class="fl" for="f-other">Other link <span class="opt">optional</span></label>
+        <input class="fi" id="f-other" type="url" inputmode="url" placeholder="e.g. a Drive folder with your ID or certificates" maxlength="500">
+      </div>
+      <div class="fg">
+        <label class="fl" for="f-note">Message / missing details <span class="opt">optional</span></label>
+        <textarea class="fi" id="f-note" maxlength="2000" placeholder="Type any information we asked for"></textarea>
+        <div class="hint">Have a file instead of a link? Just reply to our email with the file attached.</div>
+      </div>
+      <button class="btn" id="btn" onclick="submitUpdate()">📨 Send to Click Lounge Studio</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var GAS_URL = 'https://script.google.com/macros/s/AKfycbyALERxuLROrFj6OCezVZyuxjt2WpC7vYcba-uD7v60Dt5J0WZoZLcBdfjZ_lS76hCXFA/exec';
+var q = new URLSearchParams(location.search);
+var APP = { a: q.get('a') || '', t: q.get('t') || '' };
+
+function gas(action, payload){
+  var b = btoa(unescape(encodeURIComponent(JSON.stringify({action: action, payload: payload||{}}))));
+  var u = GAS_URL + '?d=' + encodeURIComponent(b) + '&action=' + encodeURIComponent(action);
+  Object.keys(payload||{}).forEach(function(k){
+    var v = payload[k];
+    if(v !== undefined && v !== null && v !== '' && String(v).length <= 300) u += '&' + encodeURIComponent(k) + '=' + encodeURIComponent(String(v));
+  });
+  return new Promise(function(res, rej){
+    var cb = '_cb' + Date.now() + Math.random().toString(36).slice(2);
+    var s = document.createElement('script');
+    var tm = setTimeout(function(){ delete window[cb]; s.remove(); rej(new Error('The connection timed out. Please try again.')); }, 30000);
+    window[cb] = function(d){ clearTimeout(tm); delete window[cb]; s.remove(); res(d); };
+    s.src = u + '&callback=' + cb;
+    s.onerror = function(){ clearTimeout(tm); delete window[cb]; s.remove(); rej(new Error('Could not connect. Please check your internet and try again.')); };
+    document.body.appendChild(s);
+  });
+}
+function show(id){
+  ['st-loading','st-bad','st-done'].forEach(function(x){ document.getElementById(x).classList.toggle('show', x===id); });
+  document.getElementById('form').classList.toggle('show', id==='form');
+}
+function bad(msg){ if(msg) document.getElementById('st-bad-msg').textContent = msg; show('st-bad'); }
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+async function init(){
+  if(!APP.a || !APP.t){ bad('This link is incomplete. Please open it again from our email, or reply to the email instead.'); return; }
+  try{
+    var r = await gas('applicantLinkInfo', APP);
+    if(!r || !r.ok){ bad(r && r.error); return; }
+    document.getElementById('hello').innerHTML = 'Hi <strong>' + esc(r.firstName || 'there') + '</strong>! Please add what we asked for below. You can fill in only the parts you need.';
+    show('form');
+  }catch(e){ bad(e.message); }
+}
+function v(id){ return String(document.getElementById(id).value||'').trim(); }
+function fixUrl(s){ return s && !/^https?:\/\//i.test(s) && /^[\w-]+(\.[\w-]+)+(\/|$)/.test(s) ? 'https://' + s : s; }
+async function submitUpdate(){
+  var err = document.getElementById('err'); err.classList.remove('show');
+  var p = { a: APP.a, t: APP.t, resumeUrl: fixUrl(v('f-resume')), portfolioUrl: fixUrl(v('f-portfolio')), otherUrl: fixUrl(v('f-other')), note: v('f-note') };
+  if(!p.resumeUrl && !p.portfolioUrl && !p.otherUrl && !p.note){ err.textContent = 'Please add a link or a message first.'; err.classList.add('show'); return; }
+  var btn = document.getElementById('btn'); btn.disabled = true; btn.textContent = 'Sending…';
+  try{
+    var r = await gas('applicantUpdate', p);
+    if(!r || !r.ok) throw new Error((r && r.error) || 'Something went wrong. Please try again.');
+    show('st-done');
+  }catch(e){
+    err.textContent = e.message; err.classList.add('show');
+  }finally{ btn.disabled = false; btn.textContent = '📨 Send to Click Lounge Studio'; }
+}
+function again(){ ['f-resume','f-portfolio','f-other','f-note'].forEach(function(id){ document.getElementById(id).value=''; }); show('form'); }
+init();
+</script>
+</body>
+</html>
