@@ -582,6 +582,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
   <a href="#" onclick="showPage('booking',this);return false;" style="display:none;">Booking Process</a>
   <a href="#" onclick="showPage('loyalty',this);return false;">🏅 ClickCard</a>
   <a href="https://hellotalentff-max.github.io/hordr-dresses/" target="_blank" rel="noopener">👗 Dresses</a>
+  <a href="#careers" onclick="goCareers(this);return false;">💼 Careers</a>
 </nav>
 
 <!-- ══ HOME ══ -->
@@ -867,6 +868,42 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
 .sp-toast-x:hover{color:var(--text-dark);}
 @media (prefers-reduced-motion:reduce){.sp-toast{transition:none;transform:none;} .sp-track{scroll-behavior:auto;}}
 </style>
+  <!-- ══ CAREERS ══ -->
+  <section id="careers" class="cr-wrap" aria-labelledby="cr-h">
+    <div class="cr-eyebrow">Careers</div>
+    <h2 class="cr-h" id="cr-h">Join the ClickLounge team</h2>
+    <p class="cr-sub">We're always looking for people who love photos, people and good vibes.</p>
+    <div class="cr-grid">
+      <a class="cr-card" href="/apply/">
+        <span class="cr-ico">💼</span>
+        <span class="cr-t">Work with us</span>
+        <span class="cr-d">Photographers, editors, make-up artists, front desk, marketing and more. Full-time, part-time or freelance.</span>
+        <span class="cr-btn">Apply for a job →</span>
+      </a>
+      <a class="cr-card" href="/apply/?internship">
+        <span class="cr-ico">🎓</span>
+        <span class="cr-t">Internship / OJT</span>
+        <span class="cr-d">Students who need training hours: learn real studio work with our team. Tell us your school and target dates.</span>
+        <span class="cr-btn">Apply for an internship →</span>
+      </a>
+    </div>
+  </section>
+  <style>
+  .cr-wrap{background:var(--warm-white);padding:3rem 1rem 3.2rem;text-align:center;scroll-margin-top:70px;}
+  .cr-eyebrow{font-family:'Space Mono',monospace;font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--rust);font-weight:700;margin-bottom:.4rem;}
+  .cr-h{font-family:'Playfair Display',serif;font-size:clamp(1.6rem,3.4vw,2.3rem);color:var(--green-dark);line-height:1.15;}
+  .cr-sub{margin:.6rem auto 1.6rem;max-width:520px;font-size:.92rem;color:var(--text-mid);line-height:1.6;}
+  .cr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;max-width:760px;margin:0 auto;}
+  .cr-card{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:.45rem;background:#fff;border:1px solid rgba(45,110,95,.14);border-radius:18px;padding:1.4rem 1.4rem 1.2rem;text-decoration:none;color:var(--text-dark);box-shadow:0 4px 20px rgba(26,46,40,.06);transition:transform .15s,box-shadow .15s,border-color .15s;}
+  .cr-card:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(26,46,40,.1);border-color:rgba(45,110,95,.35);}
+  .cr-ico{font-size:1.7rem;}
+  .cr-t{font-family:'Playfair Display',serif;font-size:1.25rem;color:var(--green-dark);font-weight:700;}
+  .cr-d{font-size:.86rem;color:var(--text-mid);line-height:1.55;flex:1;}
+  .cr-btn{margin-top:.4rem;display:inline-block;background:var(--green);color:#fff;font-weight:700;font-size:.85rem;padding:.6rem 1.1rem;border-radius:999px;}
+  .cr-card:hover .cr-btn{background:var(--green-dark);}
+  @media (max-width:640px){.cr-grid{grid-template-columns:1fr;}}
+  </style>
+
   <div style="background:var(--cream-dark);padding:1.5rem 2rem;text-align:center;">
     <p style="font-size:.84rem;color:var(--text-mid);">📍 U302 Decoro Bldg. Circumferential Rd. San Roque, Antipolo City &nbsp;·&nbsp; 📞 +63976 022 1462 &nbsp;·&nbsp; ✉️ clickloungestudio@gmail.com</p>
   </div>
@@ -2471,6 +2508,9 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
     <a href="#" title="TikTok">♪</a>
     <a href="https://www.instagram.com/clicklounge.studio" target="_blank" title="Instagram">◎</a>
   </div>
+  <div style="margin:.9rem 0 .2rem;font-size:.82rem;color:rgba(255,255,255,.7);">
+    Careers: <a href="/apply/" style="color:#fff;">Apply for a job</a> &nbsp;·&nbsp; <a href="/apply/?internship" style="color:#fff;">Internship / OJT</a>
+  </div>
   <div class="footer-bottom">
     © 2025 ClickLounge Studio. All rights reserved. &nbsp;·&nbsp;
     <span onclick="openTnC()" style="cursor:pointer;text-decoration:underline;color:rgba(255,255,255,.45);">Terms &amp; Conditions</span>
@@ -3624,6 +3664,11 @@ function closeTnC() {
   document.getElementById('tnc-overlay').style.display = 'none';
 }
 
+function goCareers(navEl) {
+  showPage('home', navEl);
+  try { history.replaceState(null, '', '#careers'); } catch(e) {}
+  setTimeout(function(){ var c = document.getElementById('careers'); if (c) c.scrollIntoView({ behavior:'smooth', block:'start' }); }, 60);
+}
 function showPage(id, navEl) {
   document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
   const target = document.getElementById(id);
