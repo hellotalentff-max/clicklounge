@@ -522,6 +522,7 @@ function onTypeChange(){
   document.getElementById('kind-job').classList.toggle('on', !i);
   document.getElementById('kind-intern').classList.toggle('on', i);
   document.getElementById('hdr-title').textContent = i ? 'Internship Application' : 'Employment Application';
+  document.title = (i ? 'Internship Application' : 'Employment Application') + ' — Click Lounge Studio';
   document.getElementById('hdr-sub').textContent = i ? 'Train with our creative team — please complete all steps' : 'Join our creative team — please complete all steps';
   document.getElementById('intern-box').style.display = i ? '' : 'none';
   document.getElementById('rate-box').style.display = i ? 'none' : '';
