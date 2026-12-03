@@ -281,11 +281,12 @@ textarea.fi{resize:vertical;min-height:60px;}
           </select>
         </div>
         <div class="fg"><label class="fl">Employment Type</label>
-          <select class="fi" id="f-type">
+          <select class="fi" id="f-type" onchange="onTypeChange()">
             <option value="full-time">Full-time</option>
             <option value="part-time">Part-time</option>
             <option value="on-call">On-call</option>
             <option value="contractor">Contractor / Freelance</option>
+            <option value="internship">Internship / OJT</option>
           </select>
         </div>
         <div class="fg"><label class="fl">Preferred Shift</label>
@@ -300,10 +301,28 @@ textarea.fi{resize:vertical;min-height:60px;}
         <div class="fg"><label class="fl">Available End Time</label>
           <input class="fi" id="f-shift-end" type="time">
         </div>
-        <div class="fg grid-full"><label class="fl">Expected Hourly Rate (₱) <span class="opt">optional — leave blank if open</span></label>
+        <div class="fg grid-full" id="intern-box" style="display:none;background:var(--light);border:1.5px solid var(--border);border-radius:12px;padding:14px;">
+          <div style="font-size:12px;font-weight:700;color:var(--teal);margin-bottom:10px;">🎓 Internship Details</div>
+          <div class="grid">
+            <div class="fg grid-full"><label class="fl">Name of School <span class="req">*</span></label>
+              <input class="fi" id="f-intern-school" placeholder="e.g. University of Santo Tomas">
+            </div>
+            <div class="fg"><label class="fl">Target Start Date <span class="req">*</span></label>
+              <input class="fi" id="f-intern-start" type="date">
+            </div>
+            <div class="fg"><label class="fl">Target End Date <span class="req">*</span></label>
+              <input class="fi" id="f-intern-end" type="date">
+            </div>
+            <div class="fg grid-full"><label class="fl">Required Internship Hours <span class="opt">optional</span></label>
+              <input class="fi" id="f-intern-hours" type="number" min="0" placeholder="e.g. 300">
+              <span class="hint">The number of hours your school requires, if any.</span>
+            </div>
+          </div>
+        </div>
+        <div class="fg grid-full" id="rate-box"><label class="fl">Expected Hourly Rate (₱) <span class="opt">optional — leave blank if open</span></label>
           <input class="fi" id="f-expected-rate" type="number" min="0" placeholder="e.g. 100">
         </div>
-        <div class="fg grid-full"><label class="fl">Earliest Start Date</label>
+        <div class="fg grid-full" id="start-box"><label class="fl">Earliest Start Date</label>
           <input class="fi" id="f-available-from" type="date">
           <span class="hint">When can you start working if hired?</span>
         </div>
@@ -471,6 +490,17 @@ function updateStepper(){
   window.scrollTo({top: 0, behavior: 'smooth'});
 }
 
+function isIntern(){ return val('f-type') === 'internship'; }
+function onTypeChange(){
+  var i = isIntern();
+  document.getElementById('intern-box').style.display = i ? '' : 'none';
+  document.getElementById('rate-box').style.display = i ? 'none' : '';
+  document.getElementById('start-box').style.display = i ? 'none' : '';
+  if (i) {
+    document.getElementById('f-expected-rate').value = '';
+    if (!val('f-intern-school') && val('f-school')) document.getElementById('f-intern-school').value = val('f-school');
+  }
+}
 function validateStep(step){
   hideError();
   if (step === 1) {
@@ -488,6 +518,11 @@ function validateStep(step){
   }
   if (step === 4) {
     if (!val('f-role')) return showError('Please select a position to apply for.');
+    if (isIntern()) {
+      if (!val('f-intern-school')) return showError('Please enter the name of your school.');
+      if (!val('f-intern-start') || !val('f-intern-end')) return showError('Please enter the target start and end dates of your internship.');
+      if (val('f-intern-end') < val('f-intern-start')) return showError('The internship end date must be after the start date.');
+    }
   }
   if (step === 5) {
     if (!val('f-resume')) return showError('Please provide a link to your resume.');
@@ -584,12 +619,16 @@ async function submitForm(){
   const otherBlock = [
     val('f-years-address') ? val('f-years-address')+' yrs at address' : '',
     val('f-distance') ? 'Distance: '+val('f-distance') : '',
-    val('f-expected-rate') ? 'Expected: ₱'+val('f-expected-rate')+'/hr' : '',
-    val('f-available-from') ? 'Available from: '+val('f-available-from') : '',
+    !isIntern() && val('f-expected-rate') ? 'Expected: ₱'+val('f-expected-rate')+'/hr' : '',
+    !isIntern() && val('f-available-from') ? 'Available from: '+val('f-available-from') : '',
     val('f-referral') ? 'Heard via: '+val('f-referral') : '',
     val('f-id-photo') ? 'Gov ID: '+val('f-id-photo') : '',
     val('f-clearance') ? 'Clearance: '+val('f-clearance') : ''
   ].filter(Boolean).join('\n');
+
+  const internLine = isIntern() ? '🎓 INTERNSHIP — School: ' + val('f-intern-school') +
+    ' · Target dates: ' + val('f-intern-start') + ' to ' + val('f-intern-end') +
+    (val('f-intern-hours') ? ' · Required hours: ' + val('f-intern-hours') : '') : '';
 
   let consolidatedNotes = '';
   if (personalBlock) consolidatedNotes += '👤 ' + personalBlock + '\n';
@@ -630,19 +669,19 @@ async function submitForm(){
     distance: val('f-distance'),
     education: val('f-education'),
     course: val('f-course'),
-    school: val('f-school'),
+    school: isIntern() ? val('f-intern-school') : val('f-school'),
     prevCompany: val('f-prev-company'),
     prevPosition: val('f-prev-position'),
     yearsExperience: val('f-exp-years'),
     reasonForLeaving: val('f-prev-reason'),
     skills: val('f-skills'),
-    expectedRate: val('f-expected-rate'),
-    availableFrom: val('f-available-from'),
+    expectedRate: isIntern() ? '' : val('f-expected-rate'),
+    availableFrom: isIntern() ? val('f-intern-start') : val('f-available-from'),
     referralSource: val('f-referral'),
     govIdUrl: val('f-id-photo'),
     clearanceUrl: val('f-clearance'),
     // Applicant's free-form notes (separate from the auto-summary)
-    applicantNotes: val('f-notes') || consolidatedNotes.trim()
+    applicantNotes: [internLine, val('f-notes') || consolidatedNotes.trim()].filter(Boolean).join('\n\n')
   };
 
   const btn = document.getElementById('btn-submit');
