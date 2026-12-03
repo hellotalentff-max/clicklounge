@@ -75,6 +75,16 @@ textarea.fi{resize:vertical;min-height:60px;}
 .success-next-title{font-size:11px;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px;}
 .success-next-item{font-size:12px;color:var(--slate);padding:6px 0;line-height:1.5;}
 
+/* Job / internship picker */
+.kind-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.kind-btn{display:flex;align-items:center;gap:12px;text-align:left;padding:14px;border:2px solid var(--border);border-radius:12px;background:var(--white);cursor:pointer;font-family:inherit;color:var(--slate);transition:all .15s;}
+.kind-btn strong{display:block;font-size:13px;}
+.kind-btn small{display:block;font-size:11px;color:var(--muted);margin-top:2px;line-height:1.4;}
+.kind-ico{font-size:24px;}
+.kind-btn:hover{border-color:var(--teal);}
+.kind-btn.on{border-color:var(--teal);background:rgba(81,137,125,.08);box-shadow:0 0 0 3px rgba(81,137,125,.12);}
+@media (max-width:560px){.kind-pick{grid-template-columns:1fr;}}
+
 /* Error banner */
 .error-banner{background:rgba(192,84,74,.08);border:1.5px solid rgba(192,84,74,.2);color:var(--danger);padding:11px 14px;border-radius:9px;font-size:12px;margin-bottom:16px;display:none;}
 .error-banner.show{display:block;}
@@ -99,8 +109,8 @@ textarea.fi{resize:vertical;min-height:60px;}
 <div class="container">
   <div class="header">
     <div class="brand">⭐ Click Lounge Studio</div>
-    <div class="title">Employment Application</div>
-    <div class="subtitle">Join our creative team — please complete all steps</div>
+    <div class="title" id="hdr-title">Employment Application</div>
+    <div class="subtitle" id="hdr-sub">Join our creative team — please complete all steps</div>
   </div>
 
   <!-- Stepper -->
@@ -121,6 +131,13 @@ textarea.fi{resize:vertical;min-height:60px;}
 
     <!-- STEP 1 — Personal Info -->
     <div class="section active" data-step="1">
+      <div style="margin-bottom:22px;">
+        <div class="fl" style="margin-bottom:8px;">What are you applying for? <span class="req">*</span></div>
+        <div class="kind-pick">
+          <button type="button" class="kind-btn on" id="kind-job" onclick="setKind('job')"><span class="kind-ico">💼</span><span><strong>A job</strong><small>Full-time, part-time, on-call or freelance</small></span></button>
+          <button type="button" class="kind-btn" id="kind-intern" onclick="setKind('internship')"><span class="kind-ico">🎓</span><span><strong>An internship / OJT</strong><small>For students who need training hours</small></span></button>
+        </div>
+      </div>
       <div class="section-title">👤 Personal Information</div>
       <div class="section-hint">Use the exact name on your government ID. Your birthday is required for HR records.</div>
       <div class="grid">
@@ -442,6 +459,9 @@ const GAS_URL_HARDCODED = 'https://script.google.com/macros/s/AKfycbyALERxuLROrF
 // Allow override via ?gas=URL parameter (useful for testing, won't break the hardcoded value)
 const urlParams = new URLSearchParams(window.location.search);
 const gasFromUrl = urlParams.get('gas') || urlParams.get('g');
+if (/^(internship|intern|ojt)$/i.test(urlParams.get('type') || '') || urlParams.has('internship') || urlParams.has('ojt')) {
+  window.addEventListener('DOMContentLoaded', function(){ setKind('internship'); });
+}
 if (gasFromUrl) {
   localStorage.setItem('tc_signup_gas', gasFromUrl);
   history.replaceState({}, '', window.location.pathname);
@@ -491,8 +511,18 @@ function updateStepper(){
 }
 
 function isIntern(){ return val('f-type') === 'internship'; }
+function setKind(k){
+  var t = document.getElementById('f-type');
+  if (k === 'internship') t.value = 'internship';
+  else if (t.value === 'internship') t.value = 'full-time';
+  onTypeChange();
+}
 function onTypeChange(){
   var i = isIntern();
+  document.getElementById('kind-job').classList.toggle('on', !i);
+  document.getElementById('kind-intern').classList.toggle('on', i);
+  document.getElementById('hdr-title').textContent = i ? 'Internship Application' : 'Employment Application';
+  document.getElementById('hdr-sub').textContent = i ? 'Train with our creative team — please complete all steps' : 'Join our creative team — please complete all steps';
   document.getElementById('intern-box').style.display = i ? '' : 'none';
   document.getElementById('rate-box').style.display = i ? 'none' : '';
   document.getElementById('start-box').style.display = i ? 'none' : '';
