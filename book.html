@@ -219,33 +219,37 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
 </head>
 <body>
 
-<!-- 3-Day Christmas Sale teaser (same as the website homepage): shows Nov 21-29, 2026 (PH time), hidden when the visitor already came from the sale page -->
+<!-- 12 Days of Joy teaser: links to clickloungestudio.com/joy; shows until Dec 17, 2026 (PH time), hidden for visitors already booking a Joy deal -->
 <style>
-.sale-tz{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;background:linear-gradient(90deg,#6c1526,#8e1f33 50%,#6c1526);color:#fff;text-align:center;font-family:'Poppins',sans-serif;font-size:13px;line-height:1.4;padding:9px 40px 9px 14px;position:relative;}
-.sale-tz[hidden]{display:none;}
-.sale-tz b{color:#f4d58d;}
-.sale-tz .tz-cd{font-size:12px;background:rgba(255,255,255,.14);border-radius:100px;padding:2px 10px;white-space:nowrap;}
-.sale-tz a.tz-go{color:#8e1f33;background:#f4d58d;font-weight:600;text-decoration:none;border-radius:100px;padding:5px 14px;white-space:nowrap;}
-.sale-tz a.tz-go:hover{background:#fff;}
-.sale-tz .tz-x{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;color:#fff;opacity:.75;font-size:18px;line-height:1;cursor:pointer;padding:6px 9px;}
+.joy-tz{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;background:#0f2a22;color:#fff;text-align:center;font-family:'League Spartan','Poppins','DM Sans',Arial,sans-serif;font-size:14px;line-height:1.35;padding:9px 40px 9px 14px;position:relative;border-bottom:3px solid #c8312b;}
+.joy-tz[hidden]{display:none;}
+.joy-tz b{color:#f2cf7a;}
+.joy-tz .jz-cd{font-size:12.5px;background:rgba(255,255,255,.12);border-radius:100px;padding:2px 10px;white-space:nowrap;}
+.joy-tz a.jz-go{color:#fff;background:#c8312b;font-weight:700;text-decoration:none;border-radius:100px;padding:5px 14px;white-space:nowrap;}
+.joy-tz a.jz-go:hover{background:#a3241f;}
+.joy-tz .jz-x{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;color:#fff;opacity:.75;font-size:18px;line-height:1;cursor:pointer;padding:6px 9px;}
 </style>
-<div class="sale-tz" id="sale-tz" role="region" aria-label="3-Day Christmas Sale" hidden>
-  <span>🎄 <b>3-Day Christmas Sale</b> · Nov 27–29 only · save up to ₱3,200 + free perks</span>
-  <span class="tz-cd" id="tz-cd"></span>
-  <a class="tz-go" href="https://clickloungestudio.com/sale" onclick="if(window.fbq)fbq('trackCustom','SaleTeaserClick')">See the offers →</a>
-  <button class="tz-x" type="button" aria-label="Hide the sale banner" onclick="document.getElementById('sale-tz').hidden=true;try{sessionStorage.setItem('cl_tz_hide','1')}catch(e){}">×</button>
+<div class="joy-tz" id="joy-tz" role="region" aria-label="12 Days of Joy" hidden>
+  <span>🎁 <b>12 Days of Joy</b> · Dec 6–17 · a new deal drops every day at 11 AM</span>
+  <span class="jz-cd" id="jz-cd"></span>
+  <a class="jz-go" id="jz-go" href="https://clickloungestudio.com/joy" onclick="if(window.fbq)fbq('trackCustom','JoyTeaserClick')">See the deals →</a>
+  <button class="jz-x" type="button" aria-label="Hide the 12 Days of Joy banner" onclick="document.getElementById('joy-tz').hidden=true;try{sessionStorage.setItem('cl_joy_hide','1')}catch(e){}">×</button>
 </div>
 <script>
 (function(){
-  var SHOW=Date.UTC(2026,10,20,16) /* Nov 21, 00:00 PH */, OPEN=Date.UTC(2026,10,26,16), CLOSE=Date.UTC(2026,10,29,16), el=document.getElementById('sale-tz'), cd=document.getElementById('tz-cd');
-  if(/[?&]sale=/.test(location.search)) return;
-  try{ if(sessionStorage.getItem('cl_tz_hide')) return; }catch(e){}
+  var el=document.getElementById('joy-tz'), cd=document.getElementById('jz-cd'), go=document.getElementById('jz-go');
+  if(/[?&]sale=joy/.test(location.search)) return;
+  try{ if(sessionStorage.getItem('cl_joy_hide')) return; }catch(e){}
+  var D0=Date.UTC(2026,11,6,3) /* Dec 6, 11:00 PH */, END=Date.UTC(2026,11,17,16) /* Dec 17, 23:59 PH */, DAY=864e5;
   function left(ms){var m=Math.max(0,Math.floor(ms/60000)),d=Math.floor(m/1440),h=Math.floor(m%1440/60);return d?d+'d '+h+'h':h+'h '+(m%60)+'m';}
   function paint(){
     var t=Date.now();
-    if(t<SHOW||t>=CLOSE){el.hidden=true;return;}
+    if(t>=END){el.hidden=true;return;}
     el.hidden=false;
-    cd.textContent = t<OPEN ? 'Opens in '+left(OPEN-t) : 'On now · ends in '+left(CLOSE-t);
+    if(t<D0){cd.textContent='First drop in '+left(D0-t);go.textContent='See the deals →';return;}
+    var k=Math.floor((t-D0)/DAY), drop=D0+k*DAY, endOfDay=drop+13*3600e3;   // drop at 11:00, day ends 23:59 PH
+    if(t<endOfDay){cd.textContent='Day '+(k+1)+' is live · ends in '+left(endOfDay-t);go.textContent='See today\'s deal →';}
+    else{cd.textContent='Day '+(k+2)+' drops in '+left(drop+DAY-t);go.textContent='See the deals →';}
   }
   paint(); setInterval(paint,60000);
 })();
