@@ -101,6 +101,22 @@ fieldset.err .need{display:block;}
 .next-box .rm.ghost{color:var(--green);}
 .missed{font-size:14px;color:var(--muted);margin:10px 0 0;}
 .missed a{color:var(--red);font-weight:600;}
+.stamps{margin-top:18px;background:var(--cream);color:var(--ink);border-radius:22px;padding:20px 18px;text-align:center;}
+.stamps h3{margin:0;font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:30px;letter-spacing:.03em;color:var(--green);}
+.stamps .sub{margin:2px 0 12px;font-size:14.5px;color:var(--muted);}
+.stamps .row12{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;max-width:420px;margin:0 auto;}
+.stamps .st{aspect-ratio:1;border-radius:50%;border:2px dashed #cdbfa8;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:18px;color:#b5a68d;}
+.stamps .st.on{border:2px solid var(--red);background:var(--red);color:#fff;font-size:20px;transform:rotate(-8deg);}
+.stamps .st.today{box-shadow:0 0 0 3px rgba(200,49,43,.3);}
+.stamps .bar{height:8px;border-radius:99px;background:#eadfcb;margin:14px auto 6px;max-width:420px;overflow:hidden;}
+.stamps .bar i{display:block;height:100%;background:var(--red);}
+.stamps .cnt{font-size:14px;font-weight:700;color:var(--red);}
+.stamps .prize{margin:14px auto 0;max-width:420px;border:2px dashed var(--red);border-radius:16px;padding:14px;}
+.stamps .prize b{display:block;color:var(--red);font-size:17px;}
+.stamps .code{font-family:'Bebas Neue',sans-serif;font-size:34px;letter-spacing:.08em;color:var(--green);margin:4px 0;}
+.stamps .fine{margin-top:8px;}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(140%);background:var(--red);color:#fff;font-weight:700;padding:12px 18px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.35);transition:transform .35s;z-index:50;max-width:92vw;text-align:center;font-size:14.5px;}
+.toast.show{transform:translateX(-50%) translateY(0);}
 .how{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:8px;}
 .how div{background:var(--pine-2);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px 14px;font-size:14.5px;color:#dfe9e3;}
 .how b{display:block;color:var(--gold);margin-bottom:2px;}
@@ -125,6 +141,7 @@ footer{text-align:center;color:#a9bdb2;font-size:13px;padding:30px 16px 44px;}
 
 <main class="wrap">
   <section class="feature" id="today" aria-live="polite"></section>
+  <section class="stamps" id="stamps" aria-live="polite"></section>
 
   <h2 class="sec-t" id="all">All 12 drops</h2>
   <p class="sec-s">Come back every day at 11 AM to see what's next.</p>
@@ -138,9 +155,10 @@ footer{text-align:center;color:#a9bdb2;font-size:13px;padding:30px 16px 44px;}
   </div>
   <div class="follow"><a href="https://www.facebook.com/clicklounge.studio" target="_blank" rel="noopener">FOLLOW US &amp; GET NOTIFIED</a></div>
 </main>
+<div class="toast" id="toast" role="status"></div>
 
 <footer>
-  One deal per booking; it can't be combined with other promos. Deals are for bookings made online on the drop day (Philippine time) for sessions Dec 7, 2026 – Jan 31, 2027. The first 10 bookings per deal are honoured.<br>
+  One deal per booking; it can't be combined with other promos. Deals are for bookings made online on the drop day (Philippine time) for sessions Dec 7, 2026 – Jan 31, 2027. The first 10 bookings per deal are honoured. Joy Stamps: one free Christmas layout printout per person, with any booking for a session up to Jan 31, 2027; stamps are saved in this browser only.<br>
   Questions? <a href="https://m.me/clicklounge.studio">Message us on Facebook</a> · <a href="https://clickloungestudio.com/">clickloungestudio.com</a>
 </footer>
 
@@ -194,6 +212,38 @@ footer{text-align:center;color:#a9bdb2;font-size:13px;padding:30px 16px 44px;}
       '<a class="rm ghost" href="https://www.facebook.com/clicklounge.studio" target="_blank" rel="noopener">Follow on Facebook</a></div></div>';
   }
 
+
+  // Joy Stamps: one stamp for each day you visit while that day's drop is live; 6 stamps unlock a free Christmas layout printout
+  var NEED = 6, SKEY = fakeNow || preview ? 'cl_joy_stamps_test' : 'cl_joy_stamps';
+  function loadS() { try { return JSON.parse(localStorage.getItem(SKEY)) || { days: [] }; } catch (e) { return { days: [] }; } }
+  function saveS(o) { try { localStorage.setItem(SKEY, JSON.stringify(o)); } catch (e) {} }
+  function toast(msg) { var el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); setTimeout(function () { el.classList.remove('show'); }, 4500); }
+  function collect(t) {
+    if (preview) return;
+    var d = DEALS.filter(function (x) { return state(x, t) === 'live'; })[0], S = loadS();
+    if (!d || S.days.indexOf(d.day) >= 0) return;
+    S.days.push(d.day); S.days.sort(function (a, b) { return a - b; });
+    var n = S.days.length;
+    if (n >= NEED && !S.code) { var c = 'JOY6-', A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; for (var i = 0; i < 5; i++) c += A[Math.floor(Math.random() * A.length)]; S.code = c; }
+    saveS(S);
+    if (window.fbq) fbq('trackCustom', 'JoyStamp', { day: d.day, stamps: n });
+    toast(n >= NEED ? (n === NEED ? '🎉 6 stamps! Your free layout printout is unlocked' : '🎄 Day ' + d.day + ' stamp collected · ' + n + ' stamps') : '🎄 Day ' + d.day + ' stamp collected · ' + n + ' of ' + NEED);
+  }
+  function stampsHtml(t) {
+    var S = loadS(), n = S.days.length, liveD = DEALS.filter(function (x) { return state(x, t) === 'live'; })[0];
+    var h = '<h3>Your Joy Stamps</h3><p class="sub">Visit while a drop is live to collect that day\'s stamp. Collect <b>' + NEED + '</b> to unlock a <b>FREE Christmas layout printout</b>.</p><div class="row12">' +
+      DEALS.map(function (d) { var on = S.days.indexOf(d.day) >= 0; return '<span class="st' + (on ? ' on' : '') + (liveD && liveD.day === d.day ? ' today' : '') + '" title="Day ' + d.day + '">' + (on ? '★' : d.day) + '</span>'; }).join('') +
+      '</div><div class="bar"><i style="width:' + Math.min(100, n / NEED * 100) + '%"></i></div>';
+    if (S.code) h += '<div class="prize"><b>🎉 Unlocked: FREE Christmas layout printout</b><div class="code">' + S.code + '</div>' +
+      '<button class="rm" type="button" data-copy="' + S.code + '">Copy code</button><p class="fine">Show this code at the studio, or put it in your booking notes. Good with any booking for a session up to Jan 31, 2027. It\'s added automatically when you book a Joy deal on this page.</p></div>';
+    else {
+      var left6 = NEED - n, rem = DEALS.filter(function (d) { var s = state(d, t); return s !== 'ended' && S.days.indexOf(d.day) < 0; }).length;
+      h += '<div class="cnt">' + n + ' of ' + NEED + (rem >= left6 ? ' · ' + left6 + ' more to go' : ' · not enough drops left this time, but every stamp counts as a visit 💚') + '</div>';
+    }
+    return h;
+  }
+  function renderStamps(t) { var el = document.getElementById('stamps'); if (preview) { el.style.display = 'none'; return; } var h = stampsHtml(t); if (el.innerHTML !== h) el.innerHTML = h; }
+
   function cardHtml(d, live) {
     var h = '<article class="card" data-day="' + d.day + '">' +
       '<span class="day">' + esc(dayLabel(d)) + (live ? ' · Live now' : '') + '</span>' +
@@ -229,13 +279,14 @@ footer{text-align:center;color:#a9bdb2;font-size:13px;padding:30px 16px 44px;}
     var oi = card.querySelector('input[name="pkg' + d.day + '"]:checked'), o = d.options[+oi.value];
     var perks = o.perks || d.perks || [], dur = o.dur;
     if (d.choose) { var c = d.choose[+card.querySelector('input[name="perk' + d.day + '"]:checked').value]; perks = [c]; if (/\+15 mins/.test(c)) dur += 15; }
-    var desc = o.desc + ' · 12 DAYS OF JOY (Day ' + d.day + ' ' + d.title + '): ' + perks.join(', ') + (d.weekday ? ' · Mon-Thu sessions only' : '');
+    var desc = o.desc + ' · 12 DAYS OF JOY (Day ' + d.day + ' ' + d.title + '): ' + perks.join(', ') + (d.weekday ? ' · Mon-Thu sessions only' : '') + (loadS().code ? ' · JOY STAMPS reward: FREE Christmas layout printout (' + loadS().code + ')' : '');
     return BOOK + '?pkg=' + encodeURIComponent(o.pkg) + '&price=' + o.price + '&dur=' + dur + '&desc=' + encodeURIComponent(desc) + tag;
   }
 
   var feature = document.getElementById('today'), grid = document.getElementById('days'), bar = document.getElementById('status');
   var lastKey = '';
   function render() {
+    collect(now()); renderStamps(now());
     var t = now(), live = DEALS.filter(function (d) { return state(d, t) === 'live'; }), next = DEALS.filter(function (d) { return state(d, t) === 'soon'; })[0];
     var last = DEALS[DEALS.length - 1];
     // status bar
@@ -275,6 +326,8 @@ footer{text-align:center;color:#a9bdb2;font-size:13px;padding:30px 16px 44px;}
     var tl = next && grid.querySelector('[data-left="' + next.day + '"]'); if (tl) tl.textContent = 'Drops in ' + left(next.drop - t);
   }
   document.addEventListener('click', function (e) {
+    var cp = e.target.closest && e.target.closest('[data-copy]');
+    if (cp) { var v = cp.getAttribute('data-copy'); (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(function () { toast('Code copied: ' + v); }, function () { toast('Your code: ' + v); }); return; }
     var r = e.target.closest && e.target.closest('[data-remind]');
     if (r) { e.preventDefault(); remind(r.getAttribute('data-remind') === 'all'); return; }
     var b = e.target.closest && e.target.closest('.btn.go'); if (!b) return;
