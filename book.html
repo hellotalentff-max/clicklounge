@@ -1169,6 +1169,14 @@ function dressPhoto(d) {
   var m = /drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]+)/.exec(d.photo || '');
   return m ? 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w400' : (d.photo || DRESS_SITE + 'dresses/' + dressSlug(d.name) + '.jpg');
 }
+function serraPrice(d){   // Serra gowns: client price = Serra's rental rate + ₱170 (0 = included stays free)
+  if (d && !d._serra && /^serra$/i.test(String(d.brand || '').trim())) {
+    d._serra = 1;
+    if (d.rate > 0) d.rate += 170;
+    if (d.photographerRate > 0) d.photographerRate += 170;
+  }
+  return d;
+}
 function dressPriceLabel(r) { return r === 0 ? 'FREE · included' : (r == null ? '' : '₱' + Number(r).toLocaleString()); }
 
 function loadDresses() {
@@ -1186,7 +1194,7 @@ function loadDresses() {
       if (key !== _dressKey) return;                        // client changed date meanwhile
       if (!j.ok) throw new Error(j.error);
       var a = j.data;
-      _dressList = a.dresses.filter(function(d){ return d.status === 'Available'; });
+      _dressList = a.dresses.filter(function(d){ return d.status === 'Available'; }).map(serraPrice);
       if (!_dressList.length) { card.style.display = 'none'; return; }   // nothing free → don't show an empty step
       var when = a.pickup === a.returnBy ? 'pick up &amp; return <b>' + fmtDressDate(a.pickup) + '</b>'
                : 'pick up <b>' + fmtDressDate(a.pickup) + '</b> · return by <b>' + fmtDressDate(a.returnBy) + '</b>';
