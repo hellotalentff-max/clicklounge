@@ -221,16 +221,26 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
 
 <!-- 12 Days of Joy teaser: links to clickloungestudio.com/joy; shows until Dec 17, 2026 (PH time), hidden for visitors already booking a Joy deal -->
 <style>
-.joy-tz{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;background:#0f2a22;color:#fff;text-align:center;font-family:'League Spartan','Poppins','DM Sans',Arial,sans-serif;font-size:14px;line-height:1.35;padding:9px 40px 9px 14px;position:relative;border-bottom:3px solid #c8312b;}
+.joy-tz{display:flex;align-items:center;justify-content:center;gap:10px 14px;flex-wrap:wrap;background:linear-gradient(90deg,#a3241f 0%,#c8312b 35%,#d8453a 50%,#c8312b 65%,#a3241f 100%);color:#fff;text-align:center;font-family:'League Spartan','Poppins','DM Sans',Arial,sans-serif;font-size:16px;line-height:1.3;padding:13px 46px 13px 16px;position:relative;overflow:hidden;border-bottom:4px solid #f2cf7a;box-shadow:0 4px 14px rgba(163,36,31,.35);}
+.joy-tz::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.07) 0 14px,transparent 14px 28px);pointer-events:none;}
+.joy-tz::after{content:'';position:absolute;top:0;bottom:0;left:-40%;width:30%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:jzShine 4.5s ease-in-out infinite;pointer-events:none;}
+.joy-tz>*{position:relative;z-index:1;}
 .joy-tz[hidden]{display:none;}
-.joy-tz b{color:#f2cf7a;}
-.joy-tz .jz-cd{font-size:12.5px;background:rgba(255,255,255,.12);border-radius:100px;padding:2px 10px;white-space:nowrap;}
-.joy-tz a.jz-go{color:#fff;background:#c8312b;font-weight:700;text-decoration:none;border-radius:100px;padding:5px 14px;white-space:nowrap;}
-.joy-tz a.jz-go:hover{background:#a3241f;}
-.joy-tz .jz-x{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;color:#fff;opacity:.75;font-size:18px;line-height:1;cursor:pointer;padding:6px 9px;}
+.joy-tz .jz-t{font-weight:600;}
+.joy-tz .jz-t b{font-weight:800;font-size:18px;letter-spacing:.06em;text-transform:uppercase;color:#fff3c9;margin-right:4px;}
+.joy-tz .jz-gift{display:inline-block;font-size:22px;margin-right:6px;animation:jzWiggle 2.2s ease-in-out infinite;transform-origin:50% 80%;}
+.joy-tz .jz-cd{font-size:14px;font-weight:800;background:#f2cf7a;color:#5a3a05;border-radius:100px;padding:5px 13px 3px;white-space:nowrap;letter-spacing:.02em;}
+.joy-tz a.jz-go{color:#c8312b;background:#fff;font-weight:800;font-size:15px;text-decoration:none;border-radius:100px;padding:8px 18px 6px;white-space:nowrap;box-shadow:0 0 0 0 rgba(255,255,255,.7);animation:jzPulse 2s infinite;}
+.joy-tz a.jz-go:hover{background:#fff3c9;}
+.joy-tz .jz-x{position:absolute;right:8px;top:50%;transform:translateY(-50%);z-index:2;background:rgba(0,0,0,.15);border:0;border-radius:50%;color:#fff;font-size:18px;line-height:1;cursor:pointer;width:30px;height:30px;padding:0;}
+@keyframes jzShine{0%,55%{left:-40%;}100%{left:130%;}}
+@keyframes jzWiggle{0%,60%,100%{transform:rotate(0);}70%{transform:rotate(-14deg);}80%{transform:rotate(12deg);}90%{transform:rotate(-6deg);}}
+@keyframes jzPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.7);}70%{box-shadow:0 0 0 10px rgba(255,255,255,0);}100%{box-shadow:0 0 0 0 rgba(255,255,255,0);}}
+@media (max-width:600px){.joy-tz{font-size:14px;padding:11px 40px 11px 12px;gap:8px;}.joy-tz .jz-t{flex-basis:100%;}.joy-tz .jz-t b{font-size:17px;}.joy-tz a.jz-go{font-size:14px;padding:7px 14px 5px;}.joy-tz .jz-cd{font-size:13px;}.joy-tz .jz-t .jz-more{display:none;}}
+@media (prefers-reduced-motion:reduce){.joy-tz::after,.joy-tz .jz-gift,.joy-tz a.jz-go{animation:none;}}
 </style>
 <div class="joy-tz" id="joy-tz" role="region" aria-label="12 Days of Joy" hidden>
-  <span>🎁 <b>12 Days of Joy</b> · Dec 6–17 · a new deal drops every day at 11 AM</span>
+  <span class="jz-t"><span class="jz-gift" aria-hidden="true">🎁</span><b>12 Days of Joy</b> <span class="jz-more">· Dec 6–17 · a new deal drops daily at 11 AM</span></span>
   <span class="jz-cd" id="jz-cd"></span>
   <a class="jz-go" id="jz-go" href="https://clickloungestudio.com/joy" onclick="if(window.fbq)fbq('trackCustom','JoyTeaserClick')">See the deals →</a>
   <button class="jz-x" type="button" aria-label="Hide the 12 Days of Joy banner" onclick="document.getElementById('joy-tz').hidden=true;try{sessionStorage.setItem('cl_joy_hide','1')}catch(e){}">×</button>
