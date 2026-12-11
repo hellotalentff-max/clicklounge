@@ -1169,11 +1169,12 @@ function dressPhoto(d) {
   var m = /drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]+)/.exec(d.photo || '');
   return m ? 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w400' : (d.photo || DRESS_SITE + 'dresses/' + dressSlug(d.name) + '.jpg');
 }
-function serraPrice(d){   // Serra gowns: client price = Serra's rental rate + ₱170 (0 = included stays free)
-  if (d && !d._serra && /^serra$/i.test(String(d.brand || '').trim())) {
-    d._serra = 1;
-    if (d.rate > 0) d.rate += 170;
-    if (d.photographerRate > 0) d.photographerRate += 170;
+function serraPrice(d){   // client gown prices: Serra = rate + ₱170, at least ₱800 · House of Roan at least ₱650 (0 = included stays free)
+  if (d && !d._priced) {
+    d._priced = 1;
+    var b = String(d.brand || '').trim(), serra = /^serra$/i.test(b), roan = !b || /^house of roan$/i.test(b);
+    var fix = function (r) { return !(r > 0) ? r : serra ? Math.max(r + 170, 800) : roan ? Math.max(r, 650) : r; };
+    d.rate = fix(d.rate); d.photographerRate = fix(d.photographerRate);
   }
   return d;
 }
