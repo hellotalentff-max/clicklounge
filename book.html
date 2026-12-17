@@ -783,6 +783,25 @@ function phDate(ds) {
 }
 function isSunday(ds)    { return phDate(ds).getUTCDay() === 0; }
 function dayOfWeekPH(ds) { return phDate(ds).getUTCDay(); } // 0=Sun,1=Mon…6=Sat
+// Manila calendar day of an event time. Event times arrive in UTC, so a full-day block starts at
+// 16:00 the day before; cutting the string would put it on the wrong date.
+function phDay(val) {
+  var t = Date.parse(val || '');
+  return isNaN(t) ? String(val || '').slice(0,10) : new Date(t + 8*3600000).toISOString().slice(0,10);
+}
+// The slots a [BLOCKED] event covers on a date: all of them for a Full Day block, otherwise only
+// the slots that overlap its hours.
+function blockedSlotsOf(ev, ds) {
+  if (/Full Day/i.test(ev.title || '')) return ALL_SLOTS.slice();
+  var from = Date.parse(ev.start || ''), to = Date.parse(ev.end || '');
+  if (isNaN(from)) return [];
+  if (isNaN(to) || to <= from) to = from + 45*60000;
+  return ALL_SLOTS.filter(function(s) {
+    var m = s.match(/(\d+):(\d+) (AM|PM)/);
+    var at = Date.parse(ds + 'T00:00:00+08:00') + (((+m[1] % 12) + (m[3] === 'PM' ? 12 : 0))*60 + +m[2])*60000;
+    return at < to && at + 45*60000 > from;
+  });
+}
 function normDate(val) {
   if (!val) return '';
   if (typeof val==='number' && val>40000 && val<100000)
@@ -925,7 +944,7 @@ function loadCalData() {
         var t = String(ev.title||'');
         return /\[BLOCKED\]/i.test(t) && /Full Day/i.test(t);
       })
-      .map(function(ev){ return String(ev.start||'').slice(0,10); })
+      .map(function(ev){ return phDay(ev.start); })
       .filter(Boolean);
     buildAvailMap();
     renderCal();
@@ -944,7 +963,7 @@ function loadCalData() {
           var t = String(ev.title||'');
           return /\[BLOCKED\]/i.test(t) && /Full Day/i.test(t);
         })
-        .map(function(ev){ return String(ev.start||'').slice(0,10); })
+        .map(function(ev){ return phDay(ev.start); })
         .filter(Boolean);
       buildAvailMap();
       renderCal();
@@ -1022,17 +1041,16 @@ function pickDate(ds) {
 
       // Secondary: also add any [BLOCKED] calendar events for this date
       txCache.forEach(function(ev) {
-        var evDate = String(ev.start || '').slice(0,10);
+        var evDate = phDay(ev.start);
         if (evDate !== ds) return;
         if (!/\[BLOCKED\]/i.test(ev.title||'')) return;
-        // Full-day block: take all slots
-        ALL_SLOTS.forEach(function(s){ if(takenSlots.indexOf(s)===-1) takenSlots.push(s); });
+        blockedSlotsOf(ev, ds).forEach(function(s){ if(takenSlots.indexOf(s)===-1) takenSlots.push(s); });
       });
 
       // Tertiary: extract time from calendar event start timestamps for pending/confirmed events
       // (catches cases where a booking was made but isn't in the Bookings sheet yet)
       txCache.forEach(function(ev) {
-        var evDate = String(ev.start || '').slice(0,10);
+        var evDate = phDay(ev.start);
         if (evDate !== ds) return;
         if (/\[BLOCKED\]/i.test(ev.title||'')) return;
         var status = (ev.status||'').toLowerCase();
@@ -1065,10 +1083,10 @@ function pickDate(ds) {
       // Fallback: use calendar events only
       takenSlots = [];
       txCache.forEach(function(ev) {
-        var evDate = String(ev.start || '').slice(0,10);
+        var evDate = phDay(ev.start);
         if (evDate !== ds) return;
         if (/\[BLOCKED\]/i.test(ev.title||'')) {
-          ALL_SLOTS.forEach(function(s){ if(takenSlots.indexOf(s)===-1) takenSlots.push(s); });
+          blockedSlotsOf(ev, ds).forEach(function(s){ if(takenSlots.indexOf(s)===-1) takenSlots.push(s); });
           return;
         }
         var status = (ev.status||'').toLowerCase();
